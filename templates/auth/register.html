@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация - Мини-Твиттер{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto bg-white rounded-lg shadow-lg p-8">
+    <h2 class="text-3xl font-bold text-center mb-6 text-gray-800">
+        <i class="fas fa-user-plus mr-2 text-blue-600"></i>Регистрация
+    </h2>
+
+    <form id="registerForm" method="POST" action="{{ url_for('register') }}">
+        <div class="mb-4">
+            <label for="username" class="block text-gray-700 font-semibold mb-2">
+                Имя пользователя
+            </label>
+            <input 
+                type="text" 
+                id="username" 
+                name="username" 
+                required
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="Введите имя пользователя"
+            >
+            <span id="username-error" class="text-red-500 text-sm mt-1 hidden"></span>
+        </div>
+
+        <div class="mb-4">
+            <label for="email" class="block text-gray-700 font-semibold mb-2">
+                Email
+            </label>
+            <input 
+                type="email" 
+                id="email" 
+                name="email" 
+                required
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="Введите email"
+            >
+            <span id="email-error" class="text-red-500 text-sm mt-1 hidden"></span>
+        </div>
+
+        <div class="mb-4">
+            <label for="password" class="block text-gray-700 font-semibold mb-2">
+                Пароль
+            </label>
+            <input 
+                type="password" 
+                id="password" 
+                name="password" 
+                required
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="Минимум 6 символов"
+            >
+            <span id="password-error" class="text-red-500 text-sm mt-1"></span>
+        </div>
+
+        <div class="mb-6">
+            <label for="password_confirmation" class="block text-gray-700 font-semibold mb-2">
+                Подтверждение пароля
+            </label>
+            <input 
+                type="password" 
+                id="password_confirmation" 
+                name="password_confirmation" 
+                required
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="Повторите пароль"
+            >
+            <span id="password-confirmation-error" class="text-red-500 text-sm mt-1"></span>
+        </div>
+
+        <button 
+            type="submit" 
+            class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition"
+        >
+            Зарегистрироваться
+        </button>
+    </form>
+
+    <p class="mt-4 text-center text-gray-600">
+        Уже есть аккаунт? 
+        <a href="{{ url_for('login') }}" class="text-blue-600 hover:text-blue-800 font-semibold">
+            Войти
+        </a>
+    </p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    const $password = $('#password');
+    const $passwordConfirmation = $('#password_confirmation');
+    const $passwordError = $('#password-error');
+    const $passwordConfirmationError = $('#password-confirmation-error');
+
+    // Валидация длины пароля
+    $password.on('input', function() {
+        const password = $(this).val();
+        if (password.length > 0 && password.length < 6) {
+            $passwordError.text('Пароль должен содержать минимум 6 символов').removeClass('hidden');
+        } else {
+            $passwordError.addClass('hidden');
+        }
+        checkPasswordMatch();
+    });
+
+    // Проверка совпадения паролей
+    $passwordConfirmation.on('input', function() {
+        checkPasswordMatch();
+    });
+
+    function checkPasswordMatch() {
+        const password = $password.val();
+        const confirmation = $passwordConfirmation.val();
+        
+        if (confirmation.length > 0) {
+            if (password !== confirmation) {
+                $passwordConfirmationError.text('Пароли не совпадают').removeClass('hidden');
+            } else {
+                $passwordConfirmationError.addClass('hidden');
+            }
+        } else {
+            $passwordConfirmationError.addClass('hidden');
+        }
+    }
+
+    // Валидация формы перед отправкой
+    $('#registerForm').on('submit', function(e) {
+        const password = $password.val();
+        const confirmation = $passwordConfirmation.val();
+        
+        if (password.length < 6) {
+            e.preventDefault();
+            $passwordError.text('Пароль должен содержать минимум 6 символов').removeClass('hidden');
+            return false;
+        }
+        
+        if (password !== confirmation) {
+            e.preventDefault();
+            $passwordConfirmationError.text('Пароли не совпадают').removeClass('hidden');
+            return false;
+        }
+    });
+});
+</script>
+{% endblock %}
+

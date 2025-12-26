@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Мини-Твиттер{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <!-- Навигация -->
+    <nav class="bg-blue-600 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <a href="{{ url_for('index') }}" class="text-2xl font-bold">
+                        <i class="fab fa-twitter mr-2"></i>Мини-Твиттер
+                    </a>
+                </div>
+                
+                <!-- Поиск -->
+                <div class="flex-1 max-w-md mx-4">
+                    <form action="{{ url_for('search_tweets') }}" method="GET" class="flex">
+                        <input 
+                            type="text" 
+                            name="q" 
+                            placeholder="Поиск твитов..." 
+                            value="{{ request.args.get('q', '') }}"
+                            class="flex-1 px-4 py-2 rounded-l-lg text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                        >
+                        <button 
+                            type="submit" 
+                            class="bg-blue-700 px-4 py-2 rounded-r-lg hover:bg-blue-800 transition"
+                        >
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Меню пользователя -->
+                <div class="flex items-center space-x-4">
+                    {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('create_tweet') }}" class="bg-white text-blue-600 px-4 py-2 rounded-lg hover:bg-gray-100 transition font-semibold">
+                            <i class="fas fa-plus mr-1"></i>Новый твит
+                        </a>
+                        <a href="{{ url_for('user_profile', username=current_user.username) }}" class="hover:text-blue-200 transition">
+                            <i class="fas fa-user mr-1"></i>{{ current_user.username }}
+                        </a>
+                        <a href="{{ url_for('logout') }}" class="hover:text-blue-200 transition">
+                            <i class="fas fa-sign-out-alt mr-1"></i>Выход
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('login') }}" class="hover:text-blue-200 transition">
+                            <i class="fas fa-sign-in-alt mr-1"></i>Вход
+                        </a>
+                        <a href="{{ url_for('register') }}" class="bg-white text-blue-600 px-4 py-2 rounded-lg hover:bg-gray-100 transition font-semibold">
+                            Регистрация
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Сообщения -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container mx-auto px-4 mt-4">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} mb-4 p-4 rounded-lg {% if category == 'error' %}bg-red-100 text-red-800 border border-red-300{% elif category == 'success' %}bg-green-100 text-green-800 border border-green-300{% else %}bg-blue-100 text-blue-800 border border-blue-300{% endif %}">
+                        <div class="flex items-center justify-between">
+                            <span>{{ message }}</span>
+                            <button onclick="this.parentElement.parentElement.remove()" class="ml-4 text-lg">&times;</button>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Основной контент -->
+    <main class="container mx-auto px-4 py-8">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Футер -->
+    <footer class="bg-gray-800 text-white mt-auto py-6">
+        <div class="container mx-auto px-4 text-center">
+            <p>&copy; 2024 Мини-Твиттер. Учебный проект.</p>
+        </div>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>
+

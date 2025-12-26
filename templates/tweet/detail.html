@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Твит {{ tweet.id }} - Мини-Твиттер{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <!-- Оригинальный твит -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+        <div class="flex items-start justify-between mb-4">
+            <div class="flex items-center">
+                <a href="{{ url_for('user_profile', username=tweet.author.username) }}" 
+                   class="font-bold text-blue-600 hover:text-blue-800 mr-2 text-lg">
+                    {{ tweet.author.username }}
+                </a>
+                <span class="text-gray-500 text-sm">
+                    <i class="far fa-clock mr-1"></i>{{ tweet.created_at.strftime('%d.%m.%Y %H:%M') }}
+                </span>
+                {% if tweet.updated_at != tweet.created_at %}
+                    <span class="text-gray-400 text-xs ml-2">(изменен)</span>
+                {% endif %}
+            </div>
+            
+            {% if current_user.is_authenticated and tweet.user_id == current_user.id %}
+                <div class="flex space-x-2">
+                    <a href="{{ url_for('edit_tweet', tweet_id=tweet.id) }}" 
+                       class="text-green-600 hover:text-green-800">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <form action="{{ url_for('delete_tweet', tweet_id=tweet.id) }}" 
+                          method="POST" 
+                          class="inline"
+                          onsubmit="return confirm('Вы уверены, что хотите удалить этот твит?');">
+                        <button type="submit" class="text-red-600 hover:text-red-800">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+        
+        <p class="text-gray-800 text-lg whitespace-pre-wrap mb-4">{{ tweet.content }}</p>
+        
+        <div class="text-gray-500 text-sm">
+            <i class="far fa-comment mr-1"></i>{{ replies|length }} ответов
+        </div>
+    </div>
+
+    <!-- Форма ответа -->
+    {% if current_user.is_authenticated %}
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <h3 class="text-xl font-bold mb-4 text-gray-800">
+                <i class="fas fa-reply mr-2 text-blue-600"></i>Ответить
+            </h3>
+            <form method="POST" action="{{ url_for('reply_to_tweet', tweet_id=tweet.id) }}">
+                <div class="mb-4">
+                    <textarea 
+                        id="reply-content" 
+                        name="content" 
+                        rows="4" 
+                        maxlength="280"
+                        required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                        placeholder="Напишите ответ..."
+                    ></textarea>
+                    <div class="flex justify-between items-center mt-2">
+                        <span class="text-gray-500 text-sm">Ответ @{{ tweet.author.username }}</span>
+                        <span id="reply-char-count" class="text-gray-500 text-sm">0 / 280</span>
+                    </div>
+                </div>
+                <button 
+                    type="submit" 
+                    class="bg-blue-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-blue-700 transition"
+                >
+                    <i class="fas fa-paper-plane mr-2"></i>Отправить ответ
+                </button>
+            </form>
+        </div>
+    {% else %}
+        <div class="bg-gray-100 rounded-lg p-4 mb-6 text-center">
+            <p class="text-gray-600">
+                <a href="{{ url_for('login') }}" class="text-blue-600 hover:text-blue-800 font-semibold">Войдите</a>
+                или 
+                <a href="{{ url_for('register') }}" class="text-blue-600 hover:text-blue-800 font-semibold">зарегистрируйтесь</a>
+                , чтобы ответить на твит
+            </p>
+        </div>
+    {% endif %}
+
+    <!-- Список ответов -->
+    <div class="space-y-4">
+        <h3 class="text-2xl font-bold mb-4 text-gray-800">
+            <i class="fas fa-comments mr-2 text-blue-600"></i>Ответы ({{ replies|length }})
+        </h3>
+        
+        {% if replies %}
+            {% for reply in replies %}
+                <div class="bg-white rounded-lg shadow-md p-6 ml-8 border-l-4 border-blue-500">
+                    <div class="flex items-center mb-2">
+                        <a href="{{ url_for('user_profile', username=reply.author.username) }}" 
+                           class="font-bold text-blue-600 hover:text-blue-800 mr-2">
+                            {{ reply.author.username }}
+                        </a>
+                        <span class="text-gray-500 text-sm">
+                            <i class="far fa-clock mr-1"></i>{{ reply.created_at.strftime('%d.%m.%Y %H:%M') }}
+                        </span>
+                    </div>
+                    <p class="text-gray-800 whitespace-pre-wrap">{{ reply.content }}</p>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="bg-white rounded-lg shadow-md p-8 text-center">
+                <i class="fas fa-comment-slash text-4xl text-gray-400 mb-2"></i>
+                <p class="text-gray-600">Пока нет ответов. Будьте первым!</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    const $replyContent = $('#reply-content');
+    const $replyCharCount = $('#reply-char-count');
+
+    if ($replyContent.length) {
+        function updateReplyCharCount() {
+            const length = $replyContent.val().length;
+            const remaining = 280 - length;
+            $replyCharCount.text(length + ' / 280');
+            
+            if (remaining < 20) {
+                $replyCharCount.addClass('text-red-500').removeClass('text-gray-500');
+            } else {
+                $replyCharCount.addClass('text-gray-500').removeClass('text-red-500');
+            }
+        }
+
+        $replyContent.on('input', updateReplyCharCount);
+        updateReplyCharCount();
+    }
+});
+</script>
+{% endblock %}
+

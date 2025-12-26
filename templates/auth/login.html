@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Вход - Мини-Твиттер{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto bg-white rounded-lg shadow-lg p-8">
+    <h2 class="text-3xl font-bold text-center mb-6 text-gray-800">
+        <i class="fas fa-sign-in-alt mr-2 text-blue-600"></i>Вход
+    </h2>
+
+    <form method="POST" action="{{ url_for('login') }}">
+        <div class="mb-4">
+            <label for="login" class="block text-gray-700 font-semibold mb-2">
+                Имя пользователя или Email
+            </label>
+            <input 
+                type="text" 
+                id="login" 
+                name="login" 
+                required
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="Введите имя пользователя или email"
+            >
+        </div>
+
+        <div class="mb-6">
+            <label for="password" class="block text-gray-700 font-semibold mb-2">
+                Пароль
+            </label>
+            <input 
+                type="password" 
+                id="password" 
+                name="password" 
+                required
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="Введите пароль"
+            >
+        </div>
+
+        <button 
+            type="submit" 
+            class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition"
+        >
+            Войти
+        </button>
+    </form>
+
+    <p class="mt-4 text-center text-gray-600">
+        Нет аккаунта? 
+        <a href="{{ url_for('register') }}" class="text-blue-600 hover:text-blue-800 font-semibold">
+            Зарегистрироваться
+        </a>
+    </p>
+</div>
+{% endblock %}
+

@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Профиль {{ profile_user.username }} - Мини-Твиттер{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <!-- Информация о пользователе -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">
+                    <i class="fas fa-user mr-2 text-blue-600"></i>{{ profile_user.username }}
+                </h1>
+                <p class="text-gray-600 mb-2">
+                    <i class="fas fa-envelope mr-2"></i>{{ profile_user.email }}
+                </p>
+                <p class="text-gray-500 text-sm">
+                    <i class="fas fa-calendar-alt mr-2"></i>Зарегистрирован: {{ profile_user.created_at.strftime('%d.%m.%Y') }}
+                </p>
+            </div>
+            {% if is_owner %}
+                <div class="bg-blue-100 text-blue-800 px-4 py-2 rounded-lg font-semibold">
+                    Это ваш профиль
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Статистика -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+        <h2 class="text-xl font-bold mb-4 text-gray-800">Статистика</h2>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <div class="text-center">
+                <div class="text-3xl font-bold text-blue-600">{{ tweets.total }}</div>
+                <div class="text-gray-600">Твитов</div>
+            </div>
+            <div class="text-center">
+                <div class="text-3xl font-bold text-green-600">{{ total_replies }}</div>
+                <div class="text-gray-600">Ответов</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Твиты пользователя -->
+    <h2 class="text-2xl font-bold mb-4 text-gray-800">
+        {% if is_owner %}
+            Ваши твиты
+        {% else %}
+            Твиты пользователя
+        {% endif %}
+    </h2>
+
+    {% if tweets.items %}
+        <div class="space-y-4">
+            {% for tweet in tweets.items %}
+                <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <div class="flex items-center mb-2">
+                                <span class="text-gray-500 text-sm">
+                                    <i class="far fa-clock mr-1"></i>{{ tweet.created_at.strftime('%d.%m.%Y %H:%M') }}
+                                </span>
+                                {% if tweet.updated_at != tweet.created_at %}
+                                    <span class="text-gray-400 text-xs ml-2">(изменен)</span>
+                                {% endif %}
+                            </div>
+                            
+                            <p class="text-gray-800 mb-3 whitespace-pre-wrap">{{ tweet.content }}</p>
+                            
+                            <div class="flex items-center space-x-4 text-gray-500">
+                                <a href="{{ url_for('tweet_detail', tweet_id=tweet.id) }}" 
+                                   class="hover:text-blue-600 transition">
+                                    <i class="far fa-comment mr-1"></i>{{ tweet.replies.count() }} ответов
+                                </a>
+                                
+                                {% if is_owner %}
+                                    <a href="{{ url_for('edit_tweet', tweet_id=tweet.id) }}" 
+                                       class="hover:text-green-600 transition">
+                                        <i class="fas fa-edit mr-1"></i>Редактировать
+                                    </a>
+                                    <form action="{{ url_for('delete_tweet', tweet_id=tweet.id) }}" 
+                                          method="POST" 
+                                          class="inline"
+                                          onsubmit="return confirm('Вы уверены, что хотите удалить этот твит?');">
+                                        <button type="submit" class="hover:text-red-600 transition">
+                                            <i class="fas fa-trash mr-1"></i>Удалить
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Пагинация -->
+        {% if tweets.pages > 1 %}
+            <div class="mt-6 flex justify-center space-x-2">
+                {% if tweets.has_prev %}
+                    <a href="{{ url_for('user_profile', username=profile_user.username, page=tweets.prev_num) }}" 
+                       class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                        <i class="fas fa-chevron-left"></i> Назад
+                    </a>
+                {% endif %}
+                
+                <span class="px-4 py-2 bg-gray-200 rounded-lg">
+                    Страница {{ tweets.page }} из {{ tweets.pages }}
+                </span>
+                
+                {% if tweets.has_next %}
+                    <a href="{{ url_for('user_profile', username=profile_user.username, page=tweets.next_num) }}" 
+                       class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                        Вперед <i class="fas fa-chevron-right"></i>
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="bg-white rounded-lg shadow-md p-8 text-center">
+            <i class="fas fa-inbox text-6xl text-gray-400 mb-4"></i>
+            <p class="text-gray-600 text-xl">
+                {% if is_owner %}
+                    У вас пока нет твитов. Создайте первый!
+                {% else %}
+                    У этого пользователя пока нет твитов
+                {% endif %}
+            </p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
